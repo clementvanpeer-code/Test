@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapport d'intervention — Clef Énergies</title>
+<style>
+  :root{
+    --navy:#001B3D;
+    --navy-light:#0B2A52;
+    --gold:#FFBC00;
+    --green:#00A651;
+    --red:#C0392B;
+    --paper:#FAFAF8;
+    --ink:#1A2233;
+    --slate:#5B6478;
+    --line:#E2E5EA;
+    --card:#FFFFFF;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .eyebrow{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+  }
+
+  h1,h2,h3{
+    font-family:'Inter',sans-serif;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+
+  /* ===== TOOLBAR (écran uniquement) ===== */
+  .toolbar{
+    position:sticky; top:0; z-index:50;
+    background:var(--navy);
+    padding:10px 24px;
+    display:flex; gap:10px; align-items:center;
+    justify-content:flex-end;
+    box-shadow:0 2px 12px rgba(0,0,0,.15);
+  }
+  .toolbar button{
+    font-family:inherit; font-weight:700; font-size:13px;
+    padding:9px 18px; border-radius:6px; border:1.5px solid transparent;
+    cursor:pointer; transition:.15s ease;
+  }
+  .btn-print{ background:var(--gold); color:var(--navy); }
+  .btn-print:hover{ background:#e6a900; }
+  .btn-reset{ background:transparent; color:#C9D3E0; border-color:#2A3F60; }
+  .btn-reset:hover{ border-color:var(--gold); color:var(--gold); }
+
+  /* ===== SHEET ===== */
+  .sheet{
+    max-width:920px;
+    margin:28px auto 60px;
+    background:var(--card);
+    border:1px solid var(--line);
+    box-shadow:0 1px 3px rgba(0,27,61,.06), 0 8px 30px rgba(0,27,61,.05);
+  }
+
+  /* ---- header band ---- */
+  .head{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);
+    color:#fff;
+    padding:28px 32px 24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .head::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:220px; height:220px; border-radius:50%;
+    background:radial-gradient(circle,rgba(255,188,0,.14) 0%,transparent 70%);
+  }
+  .head-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:20px; position:relative; z-index:1;
+  }
+  .brand{
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .brand-mark{
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand-glyph{
+    width:34px; height:34px; border-radius:8px;
+    background:var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:var(--navy); font-size:16px;
+    flex-shrink:0;
+  }
+  .brand-name{ font-size:19px; font-weight:800; letter-spacing:-.01em; }
+  .brand-tag{ font-size:11px; color:#9FB3D1; letter-spacing:.04em; margin-top:2px;}
+  .report-meta{ text-align:right; }
+  .report-id{ font-size:12px; color:#9FB3D1; font-family:'SFMono-Regular',Consolas,monospace; }
+  .report-title{ font-size:22px; font-weight:800; margin-top:4px; }
+
+  /* status stamp */
+  .stamp-row{
+    margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1;
+  }
+  .stamp{
+    display:flex; align-items:center; gap:7px;
+    padding:7px 14px; border-radius:100px;
+    font-size:12px; font-weight:700; letter-spacing:.03em;
+    cursor:pointer; border:1.5px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.06); color:#C9D3E0;
+    transition:.15s ease; user-select:none;
+  }
+  .stamp:hover{ border-color:rgba(255,255,255,.4); }
+  .stamp.active[data-stamp="ok"]{ background:var(--green); color:#fff; border-color:var(--green); }
+  .stamp.active[data-stamp="surveiller"]{ background:var(--gold); color:var(--navy); border-color:var(--gold); }
+  .stamp.active[data-stamp="urgent"]{ background:var(--red); color:#fff; border-color:var(--red); }
+  .stamp-dot{ width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.7; }
+
+  /* ---- intervention type selector ---- */
+  .type-select{
+    padding:22px 32px;
+    background:#F4F6F9;
+    border-bottom:1px solid var(--line);
+  }
+  .type-select .eyebrow{ color:var(--slate); margin-bottom:10px; display:block; }
+  .type-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+  }
+  @media(max-width:720px){ .type-grid{ grid-template-columns:repeat(2,1fr); } }
+
+  .type-card{
+    background:#fff; border:1.5px solid var(--line); border-radius:8px;
+    padding:14px 12px; text-align:center; cursor:pointer;
+    transition:.15s ease; display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .type-card:hover{ border-color:var(--gold); transform:translateY(-1px); }
+  .type-card.active{
+    border-color:var(--navy); background:var(--navy); color:#fff;
+  }
+  .type-card.active .type-icon{ background:var(--gold); color:var(--navy); }
+  .type-icon{
+    width:36px; height:36px; border-radius:50%;
+    background:#EEF1F6; color:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; font-weight:800;
+  }
+  .type-label{ font-size:12.5px; font-weight:700; line-height:1.25; }
+
+  /* ---- body ---- */
+  .body{ padding:32px; }
+  .placeholder{
+    text-align:center; padding:50px 20px; color:var(--slate);
+  }
+  .placeholder .big{ font-size:34px; margin-bottom:8px; }
+
+  .section{
+    margin-bottom:30px;
+  }
+  .section-head{
+    display:flex; align-items:baseline; gap:10px;
+    margin-bottom:14px; padding-bottom:8px;
+    border-bottom:2px solid var(--navy);
+  }
+  .section-head h2{ font-size:14px; color:var(--navy); text-transform:uppercase; letter-spacing:.05em; }
+  .section-head .count{ font-size:11px; color:var(--slate); font-weight:600; }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media(max-width:640px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+
+  .field{ display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+  .field label{
+    font-size:11.5px; font-weight:700; color:var(--slate);
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .field input[type=text],
+  .field input[type=date],
+  .field input[type=time],
+  .field input[type=number],
+  .field select,
+  .field textarea{
+    font-family:inherit; font-size:14px; color:var(--ink);
+    border:1.5px solid var(--line); border-radius:6px;
+    padding:9px 11px; background:#fff;
+    width:100%;
+  }
+  .field textarea{ resize:vertical; min-height:70px; }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,188,0,.15);
+  }
+
+  /* checklist rows */
+  .checklist{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .check-row{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 14px; border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+  .check-row:last-child{ border-bottom:none; }
+  .check-row:nth-child(even){ background:#FAFBFC; }
+  .check-label{ flex:1; font-size:13.5px; }
+  .seg{ display:flex; gap:4px; }
+  .seg button{
+    font-family:inherit; font-size:11.5px; font-weight:700;
+    padding:6px 12px; border-radius:5px; border:1.5px solid var(--line);
+    background:#fff; color:var(--slate); cursor:pointer; transition:.12s ease;
+  }
+  .seg button[data-val="ok"].active{ background:var(--green); border-color:var(--green); color:#fff; }
+  .seg button[data-val="na"].active{ background:#8892A6; border-color:#8892A6; color:#fff; }
+  .seg button[data-val="anomalie"].active{ background:var(--red); border-color:var(--red); color:#fff; }
+
+  /* photo zones */
+  .photo-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:640px){ .photo-grid{ grid-template-columns:repeat(2,1fr); } }
+  .photo-slot{
+    aspect-ratio:4/3; border:1.5px dashed #C7CEDA; border-radius:8px;
+    background:#F7F8FA; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px; cursor:pointer; position:relative; overflow:hidden; text-align:center; padding:10px;
+  }
+  .photo-slot:hover{ border-color:var(--gold); background:#FFFBEF; }
+  .photo-slot input{ display:none; }
+  .photo-slot .plus{ font-size:22px; color:#A7B0C0; font-weight:300; }
+  .photo-slot .cap{ font-size:10.5px; color:var(--slate); font-weight:600; }
+  .photo-slot img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .photo-slot .rm{
+    position:absolute; top:5px; right:5px; width:20px; height:20px; border-radius:50%;
+    background:rgba(0,27,61,.75); color:#fff; font-size:12px; display:none;
+    align-items:center; justify-content:center; z-index:2;
+  }
+  .photo-slot.filled .rm{ display:flex; }
+  .photo-slot.filled .plus, .photo-slot.filled .cap{ display:none; }
+
+  /* thermal severity badges (drone) */
+  .anomaly-card{
+    border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:12px; background:#fff;
+  }
+  .anomaly-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .sev{ display:flex; gap:6px; }
+  .sev button{
+    font-size:11px; font-weight:700; padding:5px 10px; border-radius:5px;
+    border:1.5px solid var(--line); background:#fff; color:var(--slate); cursor:pointer;
+  }
+  .sev button[data-sev="mineure"].active{ background:#FFF3CC; border-color:var(--gold); color:#7A5A00; }
+  .sev button[data-sev="moderee"].active{ background:#FFE1CC; border-color:#E08A00; color:#8A4B00; }
+  .sev button[data-sev="critique"].active{ background:var(--red); border-color:var(--red); color:#fff; }
+
+  /* signature */
+  .sign-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:8px; }
+  @media(max-width:640px){ .sign-grid{ grid-template-columns:1fr; } }
+  .sign-box{ border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .sign-box h3{ font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--slate); margin-bottom:10px; }
+  .sign-pad{
+    height:90px; border:1.5px dashed #C7CEDA; border-radius:6px; background:#FAFBFC;
+    display:flex; align-items:center; justify-content:center; color:#A7B0C0; font-size:12px;
+    margin-bottom:10px;
+  }
+
+  /* footer */
+  .foot{
+    background:var(--navy); color:#9FB3D1; padding:18px 32px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+    font-size:11px;
+  }
+  .foot b{ color:#fff; }
+
+  /* toast */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy); color:#fff; padding:11px 20px; border-radius:8px;
+    font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.2);
+    opacity:0; pointer-events:none; transition:.25s ease; z-index:100;
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); }
+
+  /* ===== PRINT ===== */
+  @media print{
+    .toolbar, .photo-slot .rm{ display:none !important; }
+    body{ background:#fff; font-size:12px; }
+    .sheet{ box-shadow:none; border:none; margin:0; max-width:100%; }
+    .type-select{ display:none; }
+    .section{ break-inside:avoid; }
+    .head::after{ display:none; }
+    input,select,textarea{ border-color:#ccc !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn-reset" onclick="resetForm()">Nouveau rapport</button>
+  <button class="btn-print" onclick="window.print()">Imprimer / Exporter PDF</button>
+</div>
+
+<div class="sheet">
+
+  <!-- HEADER -->
+  <div class="head">
+    <div class="head-top">
+      <div class="brand">
+        <div class="brand-mark">
+          <div class="brand-glyph">CE</div>
+          <div>
+            <div class="brand-name">Clef Énergies</div>
+            <div class="brand-tag">PHOTOVOLTAÏQUE · POMPES À CHALEUR · DIJON</div>
+          </div>
+        </div>
+      </div>
+      <div class="report-meta">
+        <div class="report-id" id="reportId">N° RAPPORT — À GÉNÉRER</div>
+        <div class="report-title">Rapport d'intervention</div>
+      </div>
+    </div>
+
+    <div class="stamp-row" id="stampRow">
+      <div class="stamp" data-stamp="ok" onclick="setStamp('ok')"><span class="stamp-dot"></span>Conforme</div>
+      <div class="stamp" data-stamp="surveiller" onclick="setStamp('surveiller')"><span class="stamp-dot"></span>À surveiller</div>
+      <div class="stamp" data-stamp="urgent" onclick="setStamp('urgent')"><span class="stamp-dot"></span>Intervention urgente requise</div>
+    </div>
+  </div>
+
+  <!-- TYPE SELECTOR -->
+  <div class="type-select">
+    <span class="eyebrow">01 — Type d'intervention</span>
+    <div class="type-grid" id="typeGrid">
+      <div class="type-card" data-type="sav" onclick="selectType('sav')">
+        <div class="type-icon">SAV</div>
+        <div class="type-label">SAV / Dépannage</div>
+      </div>
+      <div class="type-card" data-type="ce" onclick="selectType('ce')">
+        <div class="type-icon">CE</div>
+        <div class="type-label">Contrôle CE / Maintenance</div>
+      </div>
+      <div class="type-card" data-type="drone" onclick="selectType('drone')">
+        <div class="type-icon">🚁</div>
+        <div class="type-label">Inspection thermographique drone</div>
+      </div>
+      <div class="type-card" data-type="consuel" onclick="selectType('consuel')">
+        <div class="type-icon">✓</div>
+        <div class="type-label">CONSUEL / Mise en service</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body" id="body">
+    <div class="placeholder" id="placeholder">
+      <div class="big">📋</div>
+      Sélectionnez un type d'intervention ci-dessus<br>pour faire apparaître le formulaire correspondant.
+    </div>
+
+    <!-- COMMON: client/site info, injected once type chosen -->
+    <div id="commonSection" style="display:none;">
+
+      <div class="section">
+        <div class="section-head"><h2>Informations client &amp; site</h2></div>
+        <div class="grid2">
+          <div class="field"><label>Client / Raison sociale</label><input type="text" placeholder="Nom du client"></div>
+          <div class="field"><label>Adresse du site</label><input type="text" placeholder="N°, rue, code postal, ville"></div>
+          <div class="field"><label>Date d'intervention</label><input type="date"></div>
+          <div class="field"><label>Technicien(s)</label><input type="text" placeholder="Nom(s) du/des intervenant(s)"></div>
+          <div class="field"><label>Heure d'arrivée</label><input type="time"></div>
+          <div class="field"><label>Heure de départ</label><input type="time"></div>
+        </div>
+      </div>
+
+      <div id="dynamicSection"></div>
+
+      <!-- signature -->
+      <div class="section">
+        <div class="section-head"><h2>Validation</h2></div>
+        <div class="sign-grid">
+          <div class="sign-box">
+            <h3>Signature technicien</h3>
+            <div class="sign-pad">Signature à apposer</div>
+            <div class="field" style="margin-bottom:0;"><input type="text" placeholder="Nom du technicien"></div>
+          </div>
+          <div class="sign-box">
+            <h3>Signature client</h3>
+            <div class="sign-pad">Signature à apposer</div>
+            <div class="field" style="margin-bottom:0;"><input type="text" placeholder="Nom du client / représentant"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="foot">
+    <div><b>Clef Énergies</b> — 13 Impasse Reggio, 21000 Dijon — 03 80 58 82 09</div>
+    <div>www.clef-energies.fr</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastText"></span></div>
+
+<script>
+let currentType = null;
+let photoCounter = 0;
+
+const TYPE_LABELS = {
+  sav: "SAV / Dépannage",
+  ce: "Contrôle CE / Maintenance",
+  drone: "Inspection thermographique drone",
+  consuel: "CONSUEL / Mise en service"
+};
+
+function genReportId(type){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  const rand = Math.floor(100+Math.random()*900);
+  const prefix = {sav:'SAV', ce:'CE', drone:'DRN', consuel:'CSL'}[type] || 'INT';
+  return `${prefix}-${y}${m}${day}-${rand}`;
+}
+
+function selectType(type){
+  currentType = type;
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.toggle('active', c.dataset.type===type));
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('commonSection').style.display='block';
+  document.getElementById('reportId').textContent = `N° ${genReportId(type)}`;
+  document.querySelector('.report-title').textContent = `Rapport — ${TYPE_LABELS[type]}`;
+  renderDynamic(type);
+  showToast(`Formulaire "${TYPE_LABELS[type]}" chargé`);
+}
+
+function setStamp(val){
+  document.querySelectorAll('.stamp').forEach(s=>{
+    s.classList.toggle('active', s.dataset.stamp===val);
+  });
+}
+
+function seg(name, options){
+  return `<div class="seg" data-name="${name}">` +
+    options.map(o=>`<button type="button" data-val="${o.v}" onclick="toggleSeg(this)">${o.l}</button>`).join('') +
+    `</div>`;
+}
+function toggleSeg(btn){
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function checklistRow(label){
+  return `<div class="check-row"><div class="check-label">${label}</div>${seg('chk', [{v:'ok',l:'✓ OK'},{v:'na',l:'N/A'},{v:'anomalie',l:'⚠ Anomalie'}])}</div>`;
+}
+
+function photoSlot(caption){
+  photoCounter++;
+  const id = 'photo'+photoCounter;
+  return `
+  <label class="photo-slot" id="${id}">
+    <input type="file" accept="image/*" onchange="handlePhoto(this,'${id}')">
+    <div class="rm" onclick="event.preventDefault();removePhoto('${id}')">✕</div>
+    <div class="plus">+</div>
+    <div class="cap">${caption}</div>
+  </label>`;
+}
+function handlePhoto(input, id){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const slot = document.getElementById(id);
+    slot.classList.add('filled');
+    let img = slot.querySelector('img');
+    if(!img){ img = document.createElement('img'); slot.appendChild(img); }
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto(id){
+  const slot = document.getElementById(id);
+  slot.classList.remove('filled');
+  const img = slot.querySelector('img');
+  if(img) img.remove();
+  slot.querySelector('input').value = '';
+}
+
+function anomalyCard(n){
+  return `
+  <div class="anomaly-card">
+    <div class="anomaly-head">
+      <strong style="font-size:13px;">Anomalie détectée #${n}</strong>
+      <div class="sev" data-name="sev${n}">
+        <button type="button" data-sev="mineure" onclick="toggleSev(this)">Mineure</button>
+        <button type="button" data-sev="moderee" onclick="toggleSev(this)">Modérée</button>
+        <button type="button" data-sev="critique" onclick="toggleSev(this)">Critique</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Localisation (rangée / module)</label><input type="text" placeholder="Ex : Rangée 4, module 12"></div>
+      <div class="field"><label>ΔT observé (°C)</label><input type="number" step="0.1" placeholder="Ex : 18.5"></div>
+    </div>
+    <div class="field"><label>Description / hypothèse</label><textarea placeholder="Point chaud cellulaire, diode bypass, connectique..."></textarea></div>
+    <div class="photo-grid" style="grid-template-columns:repeat(2,1fr);">
+      ${photoSlot('Photo thermique')}
+      ${photoSlot('Photo visible')}
+    </div>
+  </div>`;
+}
+function toggleSev(btn){
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderDynamic(type){
+  const el = document.getElementById('dynamicSection');
+  photoCounter = 0;
+
+  if(type==='sav'){
+    el.innerHTML = `
+    <div class="section">
+      <div class="section-head"><h2>Motif de l'intervention</h2></div>
+      <div class="grid2">
+        <div class="field"><label>Type de panne signalée</label><input type="text" placeholder="Ex : Onduleur en défaut, production nulle..."></div>
+        <div class="field"><label>N° installation / référence</label><input type="text" placeholder="Réf. dossier"></div>
+      </div>
+      <div class="field"><label>Description du problème constaté</label><textarea placeholder="Symptômes, codes défaut, contexte..."></textarea></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Diagnostic &amp; contrôles</h2></div>
+      <div class="checklist">
+        ${checklistRow('Onduleur — état général')}
+        ${checklistRow('Onduleur — codes défaut / historique')}
+        ${checklistRow('Câblage DC — état et connectique')}
+        ${checklistRow('Câblage AC — état et connectique')}
+        ${checklistRow('Protections électriques (disjoncteurs, parafoudre)')}
+        ${checklistRow('Communication / monitoring')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Intervention réalisée</h2></div>
+      <div class="field"><label>Actions effectuées</label><textarea placeholder="Pièces remplacées, réglages, remise en service..."></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>Pièces utilisées</label><input type="text" placeholder="Référence(s) pièce(s)"></div>
+        <div class="field"><label>Production restaurée</label>
+          <select><option value="">— Sélectionner —</option><option>Oui, totale</option><option>Oui, partielle</option><option>Non — RDV de suivi nécessaire</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Photos</h2><span class="count">avant / après intervention</span></div>
+      <div class="photo-grid">
+        ${photoSlot('Avant intervention')}
+        ${photoSlot('Après intervention')}
+        ${photoSlot('Pièce défectueuse')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Suivi recommandé</h2></div>
+      <div class="field"><label>Recommandations / prochaine visite</label><textarea placeholder="Ex : contrôle sous 3 mois, surveillance production..."></textarea></div>
+    </div>`;
+  }
+
+  else if(type==='ce'){
+    el.innerHTML = `
+    <div class="section">
+      <div class="section-head"><h2>Données installation</h2></div>
+      <div class="grid3">
+        <div class="field"><label>Puissance installée (kWc)</label><input type="number" step="0.1"></div>
+        <div class="field"><label>Nombre de modules</label><input type="number"></div>
+        <div class="field"><label>Date de mise en service</label><input type="date"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Contrôle visuel toiture / structure</h2></div>
+      <div class="checklist">
+        ${checklistRow('État général des modules (casse, délamination)')}
+        ${checklistRow('Fixations et structure porteuse')}
+        ${checklistRow('Étanchéité toiture au droit des fixations')}
+        ${checklistRow('Encrassement / végétation')}
+        ${checklistRow('Mise à la terre / équipotentialité')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Contrôle électrique</h2></div>
+      <div class="checklist">
+        ${checklistRow('Coffret DC — état et serrage')}
+        ${checklistRow('Coffret AC — état et serrage')}
+        ${checklistRow('Onduleur(s) — fonctionnement et ventilation')}
+        ${checklistRow('Parafoudre — état et voyants')}
+        ${checklistRow('Continuité des mises à la terre')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Performance</h2></div>
+      <div class="grid2">
+        <div class="field"><label>Production relevée (kWh, période)</label><input type="text" placeholder="Ex : 4 250 kWh sur 12 mois"></div>
+        <div class="field"><label>Écart vs. prévisionnel</label><input type="text" placeholder="Ex : -3% conforme aux attentes"></div>
+      </div>
+      <div class="field"><label>Observations monitoring</label><textarea placeholder="Alertes, chaînes sous-performantes..."></textarea></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Photos</h2></div>
+      <div class="photo-grid">
+        ${photoSlot('Vue d\\'ensemble toiture')}
+        ${photoSlot('Coffret électrique')}
+        ${photoSlot('Point particulier')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Conclusion du contrôle</h2></div>
+      <div class="field"><label>Synthèse et actions recommandées</label><textarea placeholder="Installation conforme, points de vigilance, prochaine échéance CE..."></textarea></div>
+    </div>`;
+  }
+
+  else if(type==='drone'){
+    el.innerHTML = `
+    <div class="section">
+      <div class="section-head"><h2>Conditions de vol</h2></div>
+      <div class="grid3">
+        <div class="field"><label>Irradiance au moment du vol (W/m²)</label><input type="number" placeholder="Min. 600 W/m² recommandé"></div>
+        <div class="field"><label>Température ambiante (°C)</label><input type="number" step="0.1"></div>
+        <div class="field"><label>Couverture nuageuse</label>
+          <select><option value="">— Sélectionner —</option><option>Ciel dégagé</option><option>Partiellement nuageux</option><option>Couvert</option></select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Drone / caméra thermique utilisée</label><input type="text" placeholder="Modèle"></div>
+        <div class="field"><label>Nombre de modules inspectés</label><input type="number"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Synthèse thermographique</h2></div>
+      <div class="grid3">
+        <div class="field"><label>Anomalies mineures</label><input type="number" value="0"></div>
+        <div class="field"><label>Anomalies modérées</label><input type="number" value="0"></div>
+        <div class="field"><label>Anomalies critiques</label><input type="number" value="0"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Détail des anomalies</h2><span class="count">ajouter une fiche par point chaud identifié</span></div>
+      <div id="anomalyList">
+        ${anomalyCard(1)}
+      </div>
+      <button type="button" onclick="addAnomaly()" style="margin-top:6px;font-family:inherit;font-weight:700;font-size:12.5px;padding:9px 16px;border-radius:6px;border:1.5px dashed #C7CEDA;background:#F7F8FA;color:var(--navy);cursor:pointer;width:100%;">+ Ajouter une anomalie</button>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Vue d'ensemble</h2></div>
+      <div class="photo-grid">
+        ${photoSlot('Orthophoto thermique globale')}
+        ${photoSlot('Orthophoto visible globale')}
+        ${photoSlot('Vue drone du site')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Recommandations</h2></div>
+      <div class="field"><label>Actions prioritaires suite à l'inspection</label><textarea placeholder="Modules à remplacer en priorité, points à recontrôler..."></textarea></div>
+    </div>`;
+  }
+
+  else if(type==='consuel'){
+    el.innerHTML = `
+    <div class="section">
+      <div class="section-head"><h2>Données de l'installation</h2></div>
+      <div class="grid3">
+        <div class="field"><label>Puissance installée (kWc)</label><input type="number" step="0.1"></div>
+        <div class="field"><label>Type de raccordement</label>
+          <select><option value="">— Sélectionner —</option><option>Autoconsommation avec revente surplus</option><option>Autoconsommation totale</option><option>Vente totale</option></select>
+        </div>
+        <div class="field"><label>N° dossier Enedis</label><input type="text"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Vérifications réglementaires (NF C 15-100)</h2></div>
+      <div class="checklist">
+        ${checklistRow('Schéma électrique conforme et affiché')}
+        ${checklistRow('Disjoncteur de branchement adapté')}
+        ${checklistRow('Protections différentielles')}
+        ${checklistRow('Parafoudre installé et conforme')}
+        ${checklistRow('Mise à la terre et équipotentialité')}
+        ${checklistRow('Étiquetage des circuits et coffrets')}
+        ${checklistRow('Sectionnement AC / DC accessible')}
+        ${checklistRow('Distances et protections IP conformes')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Mesures effectuées</h2></div>
+      <div class="grid3">
+        <div class="field"><label>Résistance de terre (Ω)</label><input type="number" step="0.1"></div>
+        <div class="field"><label>Tension DC à vide (V)</label><input type="number" step="0.1"></div>
+        <div class="field"><label>Isolement DC (MΩ)</label><input type="number" step="0.1"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Photos justificatives</h2></div>
+      <div class="photo-grid">
+        ${photoSlot('Coffret AC / DC')}
+        ${photoSlot('Plaque signalétique onduleur')}
+        ${photoSlot('Mise à la terre')}
+        ${photoSlot('Étiquetage circuits')}
+        ${photoSlot('Vue d\\'ensemble toiture')}
+        ${photoSlot('Compteur / raccordement')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Résultat</h2></div>
+      <div class="field"><label>Observations et réserves éventuelles</label><textarea placeholder="Installation prête pour visite CONSUEL, réserves à lever..."></textarea></div>
+    </div>`;
+  }
+}
+
+function addAnomaly(){
+  const list = document.getElementById('anomalyList');
+  const n = list.children.length + 1;
+  list.insertAdjacentHTML('beforeend', anomalyCard(n));
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+function resetForm(){
+  if(!confirm('Démarrer un nouveau rapport ? Les données actuelles seront perdues.')) return;
+  currentType = null;
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.stamp').forEach(s=>s.classList.remove('active'));
+  document.getElementById('placeholder').style.display='block';
+  document.getElementById('commonSection').style.display='none';
+  document.getElementById('dynamicSection').innerHTML='';
+  document.getElementById('reportId').textContent='N° RAPPORT — À GÉNÉRER';
+  document.querySelector('.report-title').textContent='Rapport d\\'intervention';
+  document.querySelectorAll('input[type=text],input[type=date],input[type=time],input[type=number],textarea').forEach(i=>i.value='');
+  document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+}
+</script>
+
+</body>
+</html>
